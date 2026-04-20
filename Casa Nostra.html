@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Casa Nostra</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --bg2: #faf7f2;
+    --bg3: #ede8df;
+    --card: #faf7f2;
+    --card2: #f0ebe0;
+    --border: rgba(120,90,50,0.12);
+    --text: #2c2416;
+    --text2: #7a6a52;
+    --text3: #b0a08a;
+    --accent: #c17f3a;
+    --accent2: #a06628;
+    --green: #4a7c59;
+    --green2: #5c9a6e;
+    --red: #b94040;
+    --amber: #c47a1a;
+    --blue: #3a6ea8;
+    --pink: #b05878;
+    --teal: #3a8a80;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 12px rgba(120,90,50,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+  }
+  h1,h2,h3 { font-family: 'Nunito', sans-serif; }
+
+  /* HEADER */
+  .header {
+    background: #faf7f2;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 0;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .app-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 22px; font-weight: 800;
+    background: linear-gradient(135deg, #a06628, #3a8a80);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .sync-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 0; overflow-x: auto;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1; min-width: 0; padding: 10px 6px; border: none; background: none;
+    color: var(--text3); font-family: 'Nunito', sans-serif;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap;
+    transition: all 0.2s; display: flex; flex-direction: column;
+    align-items: center; gap: 3px;
+  }
+  .tab .tab-icon { font-size: 18px; }
+  .tab.active { color: #a06628; border-bottom-color: #a06628; }
+  .tab:hover:not(.active) { color: var(--text2); }
+
+  /* MAIN CONTENT */
+  .content { padding: 16px; padding-bottom: 20px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px; font-weight: 700; color: var(--text);
+  }
+
+  /* SUBTABS */
+  .subtabs {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .subtab {
+    flex: 1; padding: 8px; border: 1px solid var(--border);
+    background: var(--card); border-radius: var(--radius-sm);
+    color: var(--text2); font-family: 'Nunito', sans-serif;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .subtab.active {
+    background: #c17f3a; border-color: #c17f3a;
+    color: white;
+  }
+
+  /* TASK ITEMS */
+  .task-item {
+    background: var(--card2); border-radius: var(--radius-sm);
+    border: 1px solid var(--border); padding: 12px;
+    margin-bottom: 8px; display: flex; align-items: flex-start;
+    gap: 10px; transition: all 0.2s;
+  }
+  .task-item.done { opacity: 0.5; }
+  .task-check {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border); background: none;
+    cursor: pointer; flex-shrink: 0; display: flex;
+    align-items: center; justify-content: center; font-size: 12px;
+    transition: all 0.2s; margin-top: 1px;
+  }
+  .task-check.checked { background: var(--green); border-color: var(--green); }
+  .task-info { flex: 1; min-width: 0; }
+  .task-name {
+    font-size: 14px; font-weight: 600; color: var(--text);
+    margin-bottom: 4px;
+  }
+  .task-item.done .task-name { text-decoration: line-through; color: var(--text3); }
+  .task-meta {
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 20px; font-family: 'Nunito', sans-serif;
+  }
+  .badge-pare { background: rgba(58,110,168,0.15); color: #3a6ea8; }
+  .badge-mare { background: rgba(176,88,120,0.15); color: #b05878; }
+  .badge-familia { background: rgba(193,127,58,0.15); color: #a06628; }
+  .badge-alta { background: rgba(185,64,64,0.15); color: #b94040; }
+  .badge-mitjana { background: rgba(196,122,26,0.15); color: #c47a1a; }
+  .badge-baixa { background: rgba(74,124,89,0.15); color: #4a7c59; }
+  .task-actions { display: flex; gap: 6px; }
+  .btn-icon {
+    width: 28px; height: 28px; border: none; background: var(--bg2);
+    border-radius: 8px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 13px;
+    color: var(--text2); transition: all 0.2s;
+  }
+  .btn-icon:hover { background: var(--card2); color: var(--text); }
+
+  /* FAB */
+  .fab {
+    position: fixed; bottom: 24px; right: 24px;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #c17f3a, #8a5520);
+    border: none; color: white; font-size: 24px;
+    cursor: pointer; box-shadow: 0 4px 20px rgba(160,100,40,0.35);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s; z-index: 50;
+  }
+  .fab:hover { transform: scale(1.08); }
+  .fab:active { transform: scale(0.95); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    z-index: 200; display: none; align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #faf7f2; border-radius: 24px 24px 0 0;
+    border: 1px solid var(--border); padding: 24px 20px;
+    width: 100%; max-width: 480px; max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+  .modal-title {
+    font-family: 'Nunito', sans-serif; font-size: 18px;
+    font-weight: 800; margin-bottom: 16px;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    font-size: 12px; font-weight: 700; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    display: block; margin-bottom: 6px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: 'Nunito Sans', sans-serif; font-size: 14px;
+    padding: 10px 12px; outline: none; transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: #c17f3a;
+  }
+  .form-select option { background: var(--card); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 16px; }
+  .btn {
+    flex: 1; padding: 12px; border-radius: var(--radius-sm);
+    border: none; font-family: 'Nunito', sans-serif;
+    font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: #c17f3a; color: white; }
+  .btn-primary:hover { background: #a06628; }
+  .btn-secondary { background: var(--card); color: var(--text2); }
+  .btn-secondary:hover { background: var(--card2); }
+
+  /* SHOPPING */
+  .shop-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--card2); border: 1px solid var(--border);
+    margin-bottom: 6px; transition: all 0.2s;
+  }
+  .shop-item-check {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--border); background: none;
+    cursor: pointer; flex-shrink: 0; display: flex;
+    align-items: center; justify-content: center; font-size: 11px;
+    transition: all 0.2s;
+  }
+  .shop-item-check.checked { background: var(--teal); border-color: var(--teal); }
+  .shop-item-name { flex: 1; font-size: 14px; color: var(--text); }
+  .shop-section-title {
+    font-family: 'Nunito', sans-serif; font-size: 12px;
+    font-weight: 800; color: var(--text3); text-transform: uppercase;
+    letter-spacing: 0.8px; margin: 18px 0 8px; display: flex;
+    align-items: center; gap: 8px;
+  }
+  .shop-section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* HABITUALS */
+  .habitual-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: var(--radius-sm);
+    background: var(--bg2); border: 1px solid var(--border);
+    margin-bottom: 5px; opacity: 0.7; transition: all 0.2s;
+  }
+  .habitual-item:hover { opacity: 1; border-color: var(--teal); }
+  .habitual-name { flex: 1; font-size: 13px; color: var(--text2); }
+
+  /* MOVE UP BUTTON */
+  .btn-moveup {
+    font-size: 11px; padding: 2px 8px; border: 1px solid var(--border);
+    background: var(--bg2); border-radius: 20px; cursor: pointer;
+    color: var(--text3); font-family: 'Nunito', sans-serif; font-weight: 700;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-moveup:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* ADD TO LIST BTN */
+  .btn-addlist {
+    font-size: 11px; padding: 3px 10px; border: 1px solid var(--teal);
+    background: rgba(45,212,191,0.1); border-radius: 20px; cursor: pointer;
+    color: var(--teal); font-family: 'Nunito', sans-serif; font-weight: 700;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-addlist:hover { background: rgba(45,212,191,0.2); }
+
+  /* EXPENSES */
+  .expense-item {
+    background: var(--card2); border-radius: var(--radius-sm);
+    border: 1px solid var(--border); padding: 12px;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 12px;
+  }
+  .expense-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    flex-shrink: 0;
+  }
+  .expense-info { flex: 1; min-width: 0; }
+  .expense-desc { font-size: 14px; font-weight: 600; color: var(--text); }
+  .expense-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .expense-amount {
+    font-family: 'Nunito', sans-serif; font-size: 16px;
+    font-weight: 800; color: var(--text); white-space: nowrap;
+  }
+  .expense-cat-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 7px;
+    border-radius: 20px; margin-left: 4px;
+  }
+  .stats-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card); border-radius: var(--radius-sm);
+    border: 1px solid var(--border); padding: 12px;
+    text-align: center;
+  }
+  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; font-weight: 700; }
+  .stat-val {
+    font-family: 'Nunito', sans-serif; font-size: 18px;
+    font-weight: 800;
+  }
+
+  /* UPLOAD AREA */
+  .upload-area {
+    border: 2px dashed var(--border); border-radius: var(--radius);
+    padding: 32px 16px; text-align: center; cursor: pointer;
+    transition: all 0.2s; margin-bottom: 16px;
+  }
+  .upload-area:hover { border-color: var(--accent); background: rgba(124,111,255,0.05); }
+  .upload-icon { font-size: 40px; margin-bottom: 8px; }
+  .upload-text { font-size: 14px; color: var(--text2); }
+
+  /* AI LOADING */
+  .ai-loading {
+    background: var(--card); border-radius: var(--radius-sm);
+    border: 1px solid var(--border); padding: 16px;
+    margin-bottom: 14px; display: none; align-items: center; gap: 12px;
+  }
+  .ai-loading.show { display: flex; }
+  .spinner {
+    width: 20px; height: 20px; border: 2px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* TICKET PREVIEW */
+  .ticket-preview {
+    width: 100%; max-height: 200px; object-fit: cover;
+    border-radius: var(--radius-sm); margin-bottom: 12px; display: none;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--text3);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-text { font-size: 14px; }
+
+  /* FILTERS */
+  .filter-row {
+    display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto;
+    scrollbar-width: none; padding-bottom: 4px;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text2); font-size: 12px;
+    font-family: 'Nunito', sans-serif; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: all 0.2s;
+  }
+  .filter-btn.active {
+    background: #c17f3a; border-color: #c17f3a; color: white;
+  }
+
+  /* FIREBASE SETUP */
+  .setup-card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 20px; margin-bottom: 16px;
+  }
+  .setup-title {
+    font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .setup-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .code-block {
+    background: #ede8df; border-radius: 8px; padding: 12px;
+    font-family: monospace; font-size: 12px; color: #3a8a80;
+    margin: 10px 0; overflow-x: auto; white-space: pre;
+  }
+  .connection-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border-radius: var(--radius-sm);
+    padding: 10px 14px; margin-bottom: 16px; font-size: 13px;
+  }
+  .connection-label { color: var(--text2); }
+  .connection-status { font-weight: 700; }
+  .connection-status.connected { color: var(--green); }
+  .connection-status.disconnected { color: var(--red); }
+  .connection-status.demo { color: var(--amber); }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 4px; background: var(--border); border-radius: 2px;
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--teal));
+    border-radius: 2px; transition: width 0.5s;
+  }
+
+  /* MONTH FILTER */
+  .month-nav {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  .month-btn {
+    width: 32px; height: 32px; border: 1px solid var(--border);
+    background: var(--card); border-radius: 8px; cursor: pointer;
+    color: var(--text2); font-size: 16px; display: flex;
+    align-items: center; justify-content: center; transition: all 0.2s;
+  }
+  .month-btn:hover { border-color: var(--accent); color: var(--accent2); }
+  .month-label {
+    flex: 1; text-align: center; font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: 14px;
+  }
+
+  /* SCROLL FIX */
+  .section { animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  /* CONFIG SECTION */
+  .config-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .config-row:last-child { border-bottom: none; }
+  .config-label { flex: 1; font-size: 14px; }
+  .config-val { font-size: 13px; color: var(--text2); }
+  .toggle {
+    width: 44px; height: 24px; background: var(--card2);
+    border-radius: 12px; cursor: pointer; position: relative;
+    transition: background 0.2s; border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--accent); border-color: var(--accent); }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; background: white; border-radius: 50%;
+    transition: transform 0.2s;
+  }
+  .toggle.on::after { transform: translateX(20px); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <span class="app-title">🏠 Casa Nostra</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:12px;color:var(--text3)" id="statusText">Mode demo</span>
+      <div class="sync-dot" id="syncDot" style="background:var(--amber);box-shadow:0 0 8px var(--amber)"></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showSection('tasques')">
+      <span class="tab-icon">✅</span>Tasques
+    </button>
+    <button class="tab" onclick="showSection('compra')">
+      <span class="tab-icon">🛒</span>Compra
+    </button>
+    <button class="tab" onclick="showSection('despeses')">
+      <span class="tab-icon">💶</span>Despeses
+    </button>
+    <button class="tab" onclick="showSection('config')">
+      <span class="tab-icon">⚙️</span>Config
+    </button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ===== TASQUES ===== -->
+  <div class="section active" id="sec-tasques">
+    <div class="subtabs">
+      <button class="subtab active" onclick="setTaskCat('tasques')">📍 Olot</button>
+      <button class="subtab" onclick="setTaskCat('casa')">🏖️ L'Escala</button>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setTaskFilter('tot')">Totes</button>
+      <button class="filter-btn" onclick="setTaskFilter('pare')">👨 Pare</button>
+      <button class="filter-btn" onclick="setTaskFilter('mare')">👩 Mare</button>
+      <button class="filter-btn" onclick="setTaskFilter('familia')">👨‍👩‍👧 Família</button>
+      <button class="filter-btn" onclick="setTaskFilter('pendents')">⏳ Pendents</button>
+    </div>
+    <div id="taskList"></div>
+    <div class="empty-state" id="taskEmpty" style="display:none">
+      <div class="empty-icon">📝</div>
+      <div class="empty-text">Cap tasca en aquesta categoria.<br>Afegeix-ne una!</div>
+    </div>
+  </div>
+
+  <!-- ===== COMPRA ===== -->
+  <div class="section" id="sec-compra">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div class="shop-section-title" style="margin:0">🛒 Per comprar</div>
+      <button onclick="clearDoneShop()" style="font-size:11px;padding:3px 10px;border:1px solid var(--border);background:var(--card);border-radius:20px;cursor:pointer;color:var(--text3);font-family:'Nunito',sans-serif;font-weight:700">Marcar tot fet</button>
+    </div>
+    <div id="shopList"></div>
+    <div class="empty-state" id="shopEmpty" style="display:none;padding:24px">
+      <div class="empty-icon">🛍️</div>
+      <div class="empty-text">La llista és buida!<br>Afegeix articles amb el botó +</div>
+    </div>
+    <div id="habitualsSection" style="display:none">
+      <div class="shop-section-title" style="margin-top:20px">⭐ Habituals</div>
+      <div id="habitualsList"></div>
+    </div>
+  </div>
+
+  <!-- ===== DESPESES ===== -->
+  <div class="section" id="sec-despeses">
+    <div class="month-nav">
+      <button class="month-btn" onclick="changeMonth(-1)">‹</button>
+      <span class="month-label" id="monthLabel">Març 2025</span>
+      <button class="month-btn" onclick="changeMonth(1)">›</button>
+    </div>
+
+    <!-- Total general -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px">Total mes</span>
+      <span style="font-family:'Nunito',sans-serif;font-size:26px;font-weight:800;color:var(--text)" id="statTotal">0€</span>
+    </div>
+
+    <!-- Desglossat per persona -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">PARE</div>
+        <div class="stat-val" id="statPare" style="color:var(--blue)">0€</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px" id="statParePct">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">MARE</div>
+        <div class="stat-val" id="statMare" style="color:var(--pink)">0€</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px" id="statMarePct">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">FAMÍLIA</div>
+        <div class="stat-val" id="statFam" style="color:var(--accent)">0€</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px" id="statFamPct">—</div>
+      </div>
+    </div>
+
+    <!-- Barra visual distribució -->
+    <div id="distBar" style="display:none;margin-bottom:12px;border-radius:8px;overflow:hidden;height:8px;display:flex;gap:1px">
+      <div id="barPare" style="background:var(--blue);height:8px;transition:width 0.4s"></div>
+      <div id="barMare" style="background:var(--pink);height:8px;transition:width 0.4s"></div>
+      <div id="barFam" style="background:var(--accent);height:8px;transition:width 0.4s"></div>
+    </div>
+
+    <!-- Comparatiu últims mesos -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px">
+      <div style="font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">
+        📊 Comparatiu últims 6 mesos
+      </div>
+      <div id="monthlyChart"></div>
+    </div>
+
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setExpFilter('tot')">Totes</button>
+      <button class="filter-btn" onclick="setExpFilter('pare')">👨 Pare</button>
+      <button class="filter-btn" onclick="setExpFilter('mare')">👩 Mare</button>
+      <button class="filter-btn" onclick="setExpFilter('familia')">👨‍👩‍👧 Família</button>
+    </div>
+    <div id="expenseList"></div>
+    <div class="empty-state" id="expEmpty" style="display:none">
+      <div class="empty-icon">💳</div>
+      <div class="empty-text">Cap despesa registrada<br>aquest mes.</div>
+    </div>
+  </div>
+
+  <!-- ===== CONFIG ===== -->
+  <div class="section" id="sec-config">
+    <div class="card">
+      <div class="card-header"><div class="card-title">🔥 Sincronització</div></div>
+      <div class="connection-bar">
+        <span>🔌</span>
+        <span class="connection-label">Estat:</span>
+        <span class="connection-status demo" id="fbStatus">Connectant...</span>
+      </div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px">
+        L'app sincronitza automàticament amb Firebase en temps real. Qualsevol canvi fet des del mòbil, tablet o ordinador es veu a tots els dispositius instantàniament.
+      </p>
+      <button class="btn btn-primary" onclick="initFirebase()" style="width:100%">
+        🔄 Reconnectar
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🤖 API Claude (Tiquets)</div></div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.6">
+        Per analitzar fotos de tiquets necessites la teva API key d'Anthropic:
+      </p>
+      <div class="form-group">
+        <label class="form-label">Anthropic API Key</label>
+        <input type="password" class="form-input" id="apiKeyInput" placeholder="sk-ant-...">
+      </div>
+      <button class="btn btn-primary" onclick="saveApiKey()" style="width:100%">
+        Guardar API Key
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">ℹ️ Sobre l'app</div></div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7">
+        <strong style="color:var(--text)">Casa Nostra</strong> — App familiar compartida.<br>
+        Versió 1.0 · Feta amb ❤️<br><br>
+        Per desplegar a GitHub Pages:<br>
+        1. Puja <code style="color:var(--teal)">index.html</code> i <code style="color:var(--teal)">manifest.json</code><br>
+        2. Activa GitHub Pages al repositori<br>
+        3. Comparteix la URL amb la família!
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FAB -->
+<button class="fab" onclick="openFab()" id="fabBtn">+</button>
+
+<!-- MODAL TASCA -->
+<div class="modal-overlay" id="modalTaskca">
+  <div class="modal">
+    <div class="modal-title" id="taskModalTitle">Nova tasca</div>
+    <div class="form-group">
+      <label class="form-label">Nom de la tasca *</label>
+      <input type="text" class="form-input" id="taskName" placeholder="Ex: Comprar pa">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Assignada a</label>
+      <select class="form-select" id="taskPerson">
+        <option value="pare">👨 Pare</option>
+        <option value="mare">👩 Mare</option>
+        <option value="familia">👨‍👩‍👧 Família</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Importància</label>
+      <select class="form-select" id="taskPriority">
+        <option value="alta">🔴 Alta</option>
+        <option value="mitjana" selected>🟡 Mitjana</option>
+        <option value="baixa">🟢 Baixa</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Categoria</label>
+      <select class="form-select" id="taskCatModal">
+        <option value="tasques">📍 Olot</option>
+        <option value="casa">🏖️ L'Escala</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (opcional)</label>
+      <textarea class="form-textarea" id="taskNotes" placeholder="Detalls addicionals..."></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('modalTaskca')">Cancel·lar</button>
+      <button class="btn btn-primary" onclick="saveTask()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COMPRA -->
+<div class="modal-overlay" id="modalShop">
+  <div class="modal">
+    <div class="modal-title">Afegir a la compra</div>
+    <div class="form-group">
+      <label class="form-label">Article *</label>
+      <input type="text" class="form-input" id="shopItemName" placeholder="Ex: Llet, Pa, Tomàquets...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Quantitat (opcional)</label>
+      <input type="text" class="form-input" id="shopItemQty" placeholder="Ex: 2L, 1kg, 3 unitats">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('modalShop')">Cancel·lar</button>
+      <button class="btn btn-primary" onclick="saveShopItem()">Afegir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DESPESA -->
+<div class="modal-overlay" id="modalExp">
+  <div class="modal">
+    <div class="modal-title">Nova despesa</div>
+
+    <div class="upload-area" onclick="document.getElementById('ticketFile').click()" id="uploadArea">
+      <div class="upload-icon">📷</div>
+      <div class="upload-text">Toca per fer foto o pujar tiquet<br>
+        <span style="font-size:12px;color:var(--text3)">JPG, PNG, HEIC acceptats</span>
+      </div>
+    </div>
+    <input type="file" id="ticketFile" accept="image/*" capture="environment" style="display:none" onchange="handleTicketUpload(event)">
+    <img id="ticketPreview" class="ticket-preview">
+
+    <div class="ai-loading" id="aiLoading">
+      <div class="spinner"></div>
+      <span style="font-size:13px;color:var(--text2)">Analitzant tiquet amb IA...</span>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Descripció *</label>
+      <input type="text" class="form-input" id="expDesc" placeholder="Ex: Supermercat, Farmàcia...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Import (€) *</label>
+      <input type="number" class="form-input" id="expAmount" placeholder="0.00" step="0.01">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Categoria</label>
+      <select class="form-select" id="expCat">
+        <option value="alimentació">🛒 Alimentació</option>
+        <option value="salut">💊 Salut</option>
+        <option value="transport">🚗 Transport</option>
+        <option value="llar">🏠 Llar</option>
+        <option value="lleure">🎉 Lleure</option>
+        <option value="roba">👕 Roba</option>
+        <option value="escolar">📚 Escolar</option>
+        <option value="altres">💳 Altres</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Assignada a</label>
+      <select class="form-select" id="expPerson">
+        <option value="pare">👨 Pare</option>
+        <option value="mare">👩 Mare</option>
+        <option value="familia">👨‍👩‍👧 Família</option>
+      </select>
+    </div>
+    <div class="form-group" id="expItemsGroup" style="display:none">
+      <label class="form-label">Detall articles (IA)</label>
+      <div id="expItems" style="background:var(--bg);border-radius:8px;padding:10px;font-size:13px;color:var(--text2);line-height:1.8"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('modalExp')">Cancel·lar</button>
+      <button class="btn btn-primary" onclick="saveExpense()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== STATE ====================
+let state = {
+  tasks: [],
+  shopItems: [],
+  expenses: [],
+  currentMonth: new Date().getMonth(),
+  currentYear: new Date().getFullYear()
+};
+
+let taskCat = 'tasques';
+let taskFilter = 'tot';
+let expFilter = 'tot';
+let editingTaskId = null;
+let firebaseDB = null;
+let anthropicKey = '';
+
+// Load from localStorage (demo mode)
+function loadLocal() {
+  const saved = localStorage.getItem('casanostra_v2');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state.tasks = parsed.tasks || [];
+    state.shopItems = parsed.shopItems || [];
+    state.expenses = parsed.expenses || [];
+  }
+  anthropicKey = localStorage.getItem('anthropic_key') || '';
+  if (anthropicKey) document.getElementById('apiKeyInput').value = anthropicKey;
+}
+
+function saveLocal() {
+  localStorage.setItem('casanostra_v2', JSON.stringify({
+    tasks: state.tasks,
+    shopItems: state.shopItems,
+    expenses: state.expenses
+  }));
+}
+
+// ==================== FIREBASE ====================
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA_5_eVWZ2Q4WjzBo2Kcgn2yQFaB3_D9Zs",
+  authDomain: "casa-nostra1.firebaseapp.com",
+  projectId: "casa-nostra1",
+  storageBucket: "casa-nostra1.firebasestorage.app",
+  messagingSenderId: "662360248097",
+  appId: "1:662360248097:web:a7754f1848baa31acb3860",
+  measurementId: "G-3Y5PNRRHHM"
+};
+
+function setConnected() {
+  document.getElementById('fbStatus').textContent = 'Connectat ✓';
+  document.getElementById('fbStatus').className = 'connection-status connected';
+  document.getElementById('statusText').textContent = 'Sincronitzat';
+  document.getElementById('syncDot').style.background = '#4a7c59';
+  document.getElementById('syncDot').style.boxShadow = '0 0 8px #4a7c59';
+}
+
+function setDisconnected() {
+  document.getElementById('fbStatus').textContent = 'Desconnectat — mode local';
+  document.getElementById('fbStatus').className = 'connection-status disconnected';
+  document.getElementById('statusText').textContent = 'Offline';
+  document.getElementById('syncDot').style.background = 'var(--red)';
+  document.getElementById('syncDot').style.boxShadow = '0 0 8px var(--red)';
+}
+
+function loadFirebase(callback) {
+  if (window.firebase && window.firebase.firestore) { callback(); return; }
+  const s1 = document.createElement('script');
+  s1.src = 'https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js';
+  s1.onload = () => {
+    const s2 = document.createElement('script');
+    s2.src = 'https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js';
+    s2.onload = callback;
+    s2.onerror = setDisconnected;
+    document.head.appendChild(s2);
+  };
+  s1.onerror = setDisconnected;
+  document.head.appendChild(s1);
+}
+
+function initFirebaseAuto() {
+  loadFirebase(() => {
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      firebaseDB = firebase.firestore();
+      firebaseDB.enableNetwork();
+      setupFirebaseListeners();
+      setConnected();
+    } catch(e) {
+      console.error('Firebase init error:', e);
+      setDisconnected();
+    }
+  });
+}
+
+// Manual reconnect from config screen (still supported)
+function initFirebase() {
+  initFirebaseAuto();
+}
+
+function setupFirebaseListeners() {
+  if (!firebaseDB) return;
+  firebaseDB.collection('state').doc('main').onSnapshot(
+    doc => {
+      if (doc.exists) {
+        const data = doc.data();
+        state.tasks = data.tasks || [];
+        state.shopItems = data.shopItems || [];
+        state.expenses = data.expenses || [];
+        saveLocal();
+        renderAll();
+      }
+      setConnected();
+    },
+    err => {
+      console.error('Firestore listener error:', err);
+      setDisconnected();
+    }
+  );
+}
+
+function saveData() {
+  saveLocal();
+  if (firebaseDB) {
+    firebaseDB.collection('state').doc('main').set({
+      tasks: state.tasks,
+      shopItems: state.shopItems,
+      expenses: state.expenses,
+      updatedAt: new Date().toISOString()
+    }).catch(e => {
+      console.error('Firebase save error:', e);
+      setDisconnected();
+    });
+  }
+}
+
+// ==================== NAVIGATION ====================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+
+  const fabBtn = document.getElementById('fabBtn');
+  if (id === 'config') { fabBtn.style.display = 'none'; }
+  else { fabBtn.style.display = 'flex'; }
+
+  renderAll();
+}
+
+function openFab() {
+  const active = document.querySelector('.section.active').id;
+  if (active === 'sec-tasques') openModal('modalTaskca');
+  else if (active === 'sec-compra') openModal('modalShop');
+  else if (active === 'sec-despeses') openModal('modalExp');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'modalTaskca') { editingTaskId = null; resetTaskForm(); }
+  if (id === 'modalExp') resetExpForm();
+}
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+// ==================== TASKS ====================
+function setTaskCat(cat) {
+  taskCat = cat;
+  document.querySelectorAll('.subtab').forEach((b,i) => {
+    b.classList.toggle('active', (cat === 'tasques' && i===0) || (cat === 'casa' && i===1));
+  });
+  renderTasks();
+}
+
+function setTaskFilter(f) {
+  taskFilter = f;
+  document.querySelectorAll('#sec-tasques .filter-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.toLowerCase().includes(f) || (f==='tot' && b.textContent.includes('Totes')));
+  });
+  renderTasks();
+}
+
+function renderTasks() {
+  let tasks = state.tasks.filter(t => t.cat === taskCat);
+  if (taskFilter === 'pare') tasks = tasks.filter(t => t.person === 'pare');
+  else if (taskFilter === 'mare') tasks = tasks.filter(t => t.person === 'mare');
+  else if (taskFilter === 'familia') tasks = tasks.filter(t => t.person === 'familia');
+  else if (taskFilter === 'pendents') tasks = tasks.filter(t => !t.done);
+
+  const prioOrder = { alta: 0, mitjana: 1, baixa: 2 };
+  tasks.sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return (prioOrder[a.priority] || 1) - (prioOrder[b.priority] || 1);
+  });
+
+  const list = document.getElementById('taskList');
+  const empty = document.getElementById('taskEmpty');
+  if (tasks.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  list.innerHTML = tasks.map(t => `
+    <div class="task-item ${t.done ? 'done' : ''}">
+      <div class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask('${t.id}')">
+        ${t.done ? '✓' : ''}
+      </div>
+      <div class="task-info">
+        <div class="task-name">${t.name}</div>
+        <div class="task-meta">
+          <span class="badge badge-${t.person}">${personLabel(t.person)}</span>
+          <span class="badge badge-${t.priority}">${prioLabel(t.priority)}</span>
+          ${t.notes ? `<span style="font-size:11px;color:var(--text3)">${t.notes.substring(0,30)}${t.notes.length>30?'...':''}</span>` : ''}
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="btn-icon" onclick="editTask('${t.id}')">✏️</button>
+        <button class="btn-icon" onclick="deleteTask('${t.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function personLabel(p) {
+  return p === 'pare' ? '👨 Pare' : p === 'mare' ? '👩 Mare' : '👨‍👩‍👧 Família';
+}
+function prioLabel(p) {
+  return p === 'alta' ? '🔴 Alta' : p === 'mitjana' ? '🟡 Mitjana' : '🟢 Baixa';
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveData(); renderTasks(); }
+}
+
+function deleteTask(id) {
+  if (!confirm('Eliminar aquesta tasca?')) return;
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  saveData(); renderTasks();
+}
+
+function editTask(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (!t) return;
+  editingTaskId = id;
+  document.getElementById('taskName').value = t.name;
+  document.getElementById('taskPerson').value = t.person;
+  document.getElementById('taskPriority').value = t.priority;
+  document.getElementById('taskCatModal').value = t.cat;
+  document.getElementById('taskNotes').value = t.notes || '';
+  document.getElementById('taskModalTitle').textContent = 'Editar tasca';
+  openModal('modalTaskca');
+}
+
+function saveTask() {
+  const name = document.getElementById('taskName').value.trim();
+  if (!name) { alert('Cal posar un nom a la tasca'); return; }
+  const task = {
+    id: editingTaskId || 'task_' + Date.now(),
+    name,
+    person: document.getElementById('taskPerson').value,
+    priority: document.getElementById('taskPriority').value,
+    cat: document.getElementById('taskCatModal').value,
+    notes: document.getElementById('taskNotes').value.trim(),
+    done: editingTaskId ? (state.tasks.find(t => t.id === editingTaskId)?.done || false) : false,
+    createdAt: editingTaskId ? (state.tasks.find(t => t.id === editingTaskId)?.createdAt || Date.now()) : Date.now()
+  };
+  if (editingTaskId) {
+    const idx = state.tasks.findIndex(t => t.id === editingTaskId);
+    state.tasks[idx] = task;
+  } else {
+    state.tasks.push(task);
+  }
+  saveData(); closeModal('modalTaskca'); renderTasks();
+}
+
+function resetTaskForm() {
+  document.getElementById('taskName').value = '';
+  document.getElementById('taskNotes').value = '';
+  document.getElementById('taskPriority').value = 'mitjana';
+  document.getElementById('taskPerson').value = 'pare';
+  document.getElementById('taskCatModal').value = taskCat;
+  document.getElementById('taskModalTitle').textContent = 'Nova tasca';
+}
+
+// ==================== SHOPPING ====================
+function renderShop() {
+  const pending = state.shopItems.filter(i => !i.done);
+  const done = state.shopItems.filter(i => i.done);
+
+  const empty = document.getElementById('shopEmpty');
+  const list = document.getElementById('shopList');
+  const habSection = document.getElementById('habitualsSection');
+  const habList = document.getElementById('habitualsList');
+
+  // Llista per comprar
+  if (pending.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    list.innerHTML = pending.map((item, idx) => `
+      <div class="shop-item">
+        <div class="shop-item-check" onclick="toggleShop('${item.id}')"></div>
+        <span class="shop-item-name">${item.name}${item.qty ? ' <span style="color:var(--text3);font-size:12px">· ' + item.qty + '</span>' : ''}</span>
+        ${idx > 0 ? `<button class="btn-moveup" onclick="moveShopUp('${item.id}')">↑</button>` : ''}
+        <button class="btn-icon" onclick="deleteShop('${item.id}')">🗑️</button>
+      </div>
+    `).join('');
+  }
+
+  // Habituals (articles ja comprats, guardats a baix)
+  if (done.length === 0) {
+    habSection.style.display = 'none';
+  } else {
+    habSection.style.display = 'block';
+    habList.innerHTML = done.map(item => `
+      <div class="habitual-item">
+        <span style="font-size:16px">⭐</span>
+        <span class="habitual-name">${item.name}${item.qty ? ' <span style="font-size:11px;color:var(--text3)">· ' + item.qty + '</span>' : ''}</span>
+        <button class="btn-addlist" onclick="restoreToList('${item.id}')">+ Afegir</button>
+        <button class="btn-icon" onclick="deleteShop('${item.id}')">🗑️</button>
+      </div>
+    `).join('');
+  }
+}
+
+function toggleShop(id) {
+  const item = state.shopItems.find(i => i.id === id);
+  if (!item) return;
+  // Quan es marca com comprat, va als habituals (done=true) i es queda baix
+  item.done = true;
+  saveData(); renderShop();
+}
+
+function restoreToList(id) {
+  const item = state.shopItems.find(i => i.id === id);
+  if (!item) return;
+  item.done = false;
+  // Posar al principi de la llista pendent
+  state.shopItems = [item, ...state.shopItems.filter(i => i.id !== id)];
+  saveData(); renderShop();
+}
+
+function deleteShop(id) {
+  state.shopItems = state.shopItems.filter(i => i.id !== id);
+  saveData(); renderShop();
+}
+
+function moveShopUp(id) {
+  const pending = state.shopItems.filter(i => !i.done);
+  const idx = pending.findIndex(i => i.id === id);
+  if (idx > 0) {
+    const gi = state.shopItems.findIndex(i => i.id === id);
+    const prevId = pending[idx - 1].id;
+    const gp = state.shopItems.findIndex(i => i.id === prevId);
+    [state.shopItems[gi], state.shopItems[gp]] = [state.shopItems[gp], state.shopItems[gi]];
+    saveData(); renderShop();
+  }
+}
+
+function clearDoneShop() {
+  // Marca tots els pendents com a comprats
+  state.shopItems.filter(i => !i.done).forEach(i => i.done = true);
+  saveData(); renderShop();
+}
+
+function saveShopItem() {
+  const name = document.getElementById('shopItemName').value.trim();
+  if (!name) { alert('Cal posar un nom'); return; }
+  // Comprova si ja existeix als habituals per reutilitzar
+  const existing = state.shopItems.find(i => i.name.toLowerCase() === name.toLowerCase() && i.done);
+  if (existing) {
+    existing.done = false;
+    existing.qty = document.getElementById('shopItemQty').value.trim() || existing.qty;
+    state.shopItems = [existing, ...state.shopItems.filter(i => i.id !== existing.id)];
+  } else {
+    state.shopItems.unshift({
+      id: 'shop_' + Date.now(),
+      name,
+      qty: document.getElementById('shopItemQty').value.trim(),
+      done: false
+    });
+  }
+  saveData(); closeModal('modalShop');
+  document.getElementById('shopItemName').value = '';
+  document.getElementById('shopItemQty').value = '';
+  renderShop();
+}
+
+// ==================== EXPENSES ====================
+const MONTHS_CA = ['Gener','Febrer','Març','Abril','Maig','Juny','Juliol','Agost','Setembre','Octubre','Novembre','Desembre'];
+
+function changeMonth(dir) {
+  state.currentMonth += dir;
+  if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear--; }
+  if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear++; }
+  renderExpenses();
+}
+
+function setExpFilter(f) {
+  expFilter = f;
+  document.querySelectorAll('#sec-despeses .filter-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.toLowerCase().includes(f) || (f==='tot' && b.textContent.includes('Totes')));
+  });
+  renderExpenses();
+}
+
+function renderExpenses() {
+  document.getElementById('monthLabel').textContent = MONTHS_CA[state.currentMonth] + ' ' + state.currentYear;
+
+  let exps = state.expenses.filter(e => {
+    const d = new Date(e.date);
+    return d.getMonth() === state.currentMonth && d.getFullYear() === state.currentYear;
+  });
+
+  const totPare = exps.filter(e => e.person === 'pare').reduce((s, e) => s + e.amount, 0);
+  const totMare = exps.filter(e => e.person === 'mare').reduce((s, e) => s + e.amount, 0);
+  const totFam = exps.filter(e => e.person === 'familia').reduce((s, e) => s + e.amount, 0);
+  const total = totPare + totMare + totFam;
+
+  document.getElementById('statTotal').textContent = total.toFixed(2) + '€';
+  document.getElementById('statPare').textContent = totPare.toFixed(2) + '€';
+  document.getElementById('statMare').textContent = totMare.toFixed(2) + '€';
+  document.getElementById('statFam').textContent = totFam.toFixed(2) + '€';
+
+  // Percentatges
+  if (total > 0) {
+    document.getElementById('statParePct').textContent = Math.round(totPare/total*100) + '% del total';
+    document.getElementById('statMarePct').textContent = Math.round(totMare/total*100) + '% del total';
+    document.getElementById('statFamPct').textContent = Math.round(totFam/total*100) + '% del total';
+    const distBar = document.getElementById('distBar');
+    distBar.style.display = 'flex';
+    document.getElementById('barPare').style.width = (totPare/total*100) + '%';
+    document.getElementById('barMare').style.width = (totMare/total*100) + '%';
+    document.getElementById('barFam').style.width = (totFam/total*100) + '%';
+  } else {
+    document.getElementById('statParePct').textContent = '—';
+    document.getElementById('statMarePct').textContent = '—';
+    document.getElementById('statFamPct').textContent = '—';
+    document.getElementById('distBar').style.display = 'none';
+  }
+
+  // Comparatiu 6 mesos
+  renderMonthlyChart();
+
+  if (expFilter !== 'tot') exps = exps.filter(e => e.person === expFilter);
+  exps.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  const list = document.getElementById('expenseList');
+  const empty = document.getElementById('expEmpty');
+
+  if (exps.length === 0) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  const catIcons = {
+    'alimentació': '🛒', 'salut': '💊', 'transport': '🚗',
+    'llar': '🏠', 'lleure': '🎉', 'roba': '👕', 'escolar': '📚', 'altres': '💳'
+  };
+  const catColors = {
+    'alimentació': 'var(--green)', 'salut': 'var(--red)', 'transport': 'var(--amber)',
+    'llar': 'var(--blue)', 'lleure': 'var(--pink)', 'roba': 'var(--accent)',
+    'escolar': 'var(--teal)', 'altres': 'var(--text2)'
+  };
+
+  list.innerHTML = exps.map(e => {
+    const d = new Date(e.date);
+    const dateStr = d.getDate() + ' ' + MONTHS_CA[d.getMonth()].substring(0,3);
+    return `
+      <div class="expense-item">
+        <div class="expense-icon" style="background:${catColors[e.cat] || 'var(--accent)'}20;font-size:20px">
+          ${catIcons[e.cat] || '💳'}
+        </div>
+        <div class="expense-info">
+          <div class="expense-desc">${e.desc}</div>
+          <div class="expense-sub">
+            ${dateStr} · <span class="badge badge-${e.person}" style="padding:1px 6px;font-size:10px">${personLabel(e.person)}</span>
+            ${e.items ? '<span style="color:var(--teal);font-size:11px"> · IA ✓</span>' : ''}
+          </div>
+        </div>
+        <div>
+          <div class="expense-amount">${e.amount.toFixed(2)}€</div>
+          <div style="text-align:right;margin-top:4px">
+            <button class="btn-icon" onclick="deleteExpense('${e.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderMonthlyChart() {
+  const chart = document.getElementById('monthlyChart');
+  // Build last 6 months
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    let m = state.currentMonth - i;
+    let y = state.currentYear;
+    while (m < 0) { m += 12; y--; }
+    const expsM = state.expenses.filter(e => {
+      const d = new Date(e.date);
+      return d.getMonth() === m && d.getFullYear() === y;
+    });
+    const pare = expsM.filter(e => e.person === 'pare').reduce((s, e) => s + e.amount, 0);
+    const mare = expsM.filter(e => e.person === 'mare').reduce((s, e) => s + e.amount, 0);
+    const fam = expsM.filter(e => e.person === 'familia').reduce((s, e) => s + e.amount, 0);
+    months.push({ label: MONTHS_CA[m].substring(0,3), m, y, pare, mare, fam, total: pare+mare+fam });
+  }
+
+  const maxVal = Math.max(...months.map(m => m.total), 1);
+  const isCurrent = (m) => m.m === state.currentMonth && m.y === state.currentYear;
+
+  chart.innerHTML = `
+    <div style="display:flex;align-items:flex-end;gap:6px;height:80px;margin-bottom:8px">
+      ${months.map(m => {
+        const hTotal = Math.round((m.total / maxVal) * 72);
+        const hPare = m.total > 0 ? Math.round((m.pare / m.total) * hTotal) : 0;
+        const hMare = m.total > 0 ? Math.round((m.mare / m.total) * hTotal) : 0;
+        const hFam = hTotal - hPare - hMare;
+        const active = isCurrent(m);
+        return `
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:0">
+            <div style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:72px;gap:1px">
+              ${m.total === 0
+                ? `<div style="width:70%;height:3px;background:var(--border);border-radius:2px"></div>`
+                : `<div style="width:${active?'85%':'70%'};height:${hPare}px;background:var(--blue);border-radius:3px 3px 0 0;opacity:${active?1:0.6}"></div>
+                   <div style="width:${active?'85%':'70%'};height:${hMare}px;background:var(--pink);opacity:${active?1:0.6}"></div>
+                   <div style="width:${active?'85%':'70%'};height:${Math.max(hFam,1)}px;background:var(--accent);border-radius:0 0 3px 3px;opacity:${active?1:0.6}"></div>`
+              }
+            </div>
+            <div style="font-size:10px;color:${active ? 'var(--text)' : 'var(--text3)'};font-weight:${active ? 700 : 400};margin-top:4px;font-family:'Nunito',sans-serif">${m.label}</div>
+            ${m.total > 0 ? `<div style="font-size:9px;color:${active ? 'var(--accent2)' : 'var(--text3)'};font-weight:700">${m.total.toFixed(0)}€</div>` : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2)">
+        <div style="width:10px;height:10px;background:var(--blue);border-radius:2px"></div>Pare
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2)">
+        <div style="width:10px;height:10px;background:var(--pink);border-radius:2px"></div>Mare
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text2)">
+        <div style="width:10px;height:10px;background:var(--accent);border-radius:2px"></div>Família
+      </div>
+    </div>
+  `;
+}
+
+function deleteExpense(id) {
+  if (!confirm('Eliminar aquesta despesa?')) return;
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  saveData(); renderExpenses();
+}
+
+// ==================== TICKET AI ====================
+async function handleTicketUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result.split(',')[1];
+    const preview = document.getElementById('ticketPreview');
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+
+    if (!anthropicKey) {
+      alert('Afegeix la teva API Key d\'Anthropic a la secció de Configuració per analitzar tiquets automàticament. Pots omplir les dades manualment.');
+      return;
+    }
+
+    document.getElementById('aiLoading').classList.add('show');
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': anthropicKey,
+          'anthropic-version': '2023-06-01'
+        },
+        body: JSON.stringify({
+          model: 'claude-opus-4-20250514',
+          max_tokens: 1024,
+          messages: [{
+            role: 'user',
+            content: [
+              {
+                type: 'image',
+                source: { type: 'base64', media_type: file.type || 'image/jpeg', data: base64 }
+              },
+              {
+                type: 'text',
+                text: `Analitza aquest tiquet de compra i extreu la informació. Respon ÚNICAMENT en JSON sense cap text addicional, en aquest format exacte:
+{
+  "total": 12.50,
+  "desc": "Mercadona",
+  "cat": "alimentació",
+  "items": [
+    {"nom": "Llet sencera 1L", "preu": 1.05},
+    {"nom": "Pa de motlle", "preu": 1.35}
+  ]
+}
+Les categories possibles són: alimentació, salut, transport, llar, lleure, roba, escolar, altres.
+Si no pots llegir algun valor, posa null. Escriu tots els textos en català.`
+              }
+            ]
+          }]
+        })
+      });
+
+      const data = await response.json();
+      const text = data.content[0].text.replace(/```json|```/g, '').trim();
+      const result = JSON.parse(text);
+
+      if (result.total) document.getElementById('expAmount').value = result.total.toFixed(2);
+      if (result.desc) document.getElementById('expDesc').value = result.desc;
+      if (result.cat) document.getElementById('expCat').value = result.cat;
+
+      if (result.items && result.items.length > 0) {
+        const itemsDiv = document.getElementById('expItems');
+        itemsDiv.innerHTML = result.items.map(i =>
+          `<div style="display:flex;justify-content:space-between">
+            <span>${i.nom}</span>
+            <span style="color:var(--text)">${i.preu ? i.preu.toFixed(2) + '€' : ''}</span>
+          </div>`
+        ).join('');
+        document.getElementById('expItemsGroup').style.display = 'block';
+      }
+
+    } catch(err) {
+      console.error('Error API:', err);
+      alert('Error analitzant el tiquet. Comprova la teva API key i torna a intentar-ho.');
+    } finally {
+      document.getElementById('aiLoading').classList.remove('show');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveExpense() {
+  const desc = document.getElementById('expDesc').value.trim();
+  const amount = parseFloat(document.getElementById('expAmount').value);
+  if (!desc || isNaN(amount)) { alert('Cal posar descripció i import'); return; }
+
+  const itemsHtml = document.getElementById('expItems').innerHTML;
+
+  state.expenses.push({
+    id: 'exp_' + Date.now(),
+    desc, amount,
+    cat: document.getElementById('expCat').value,
+    person: document.getElementById('expPerson').value,
+    items: itemsHtml || null,
+    date: new Date().toISOString()
+  });
+  saveData(); closeModal('modalExp'); renderExpenses();
+}
+
+function resetExpForm() {
+  document.getElementById('expDesc').value = '';
+  document.getElementById('expAmount').value = '';
+  document.getElementById('expCat').value = 'alimentació';
+  document.getElementById('expPerson').value = 'familia';
+  document.getElementById('expItems').innerHTML = '';
+  document.getElementById('expItemsGroup').style.display = 'none';
+  document.getElementById('ticketPreview').style.display = 'none';
+  document.getElementById('ticketFile').value = '';
+  document.getElementById('uploadArea').style.display = 'block';
+}
+
+// ==================== CONFIG ====================
+function saveApiKey() {
+  anthropicKey = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('anthropic_key', anthropicKey);
+  alert('API Key guardada!');
+}
+
+// ==================== RENDER ALL ====================
+function renderAll() {
+  renderTasks();
+  renderShop();
+  renderExpenses();
+}
+
+// ==================== INIT ====================
+loadLocal();
+renderAll();
+initFirebaseAuto();
+</script>
+</body>
+</html>
